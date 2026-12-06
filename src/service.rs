@@ -1,12 +1,13 @@
 //! Service implementation for SigmaOS-appimage
 
 use crate::config::Config;
-use crate::error::{Error, Result};
-use log::{info, error};
-use tokio::sync::RwLock;
+use crate::error::Result;
+use log::info;
 use std::sync::Arc;
+use tokio::sync::RwLock;
 
 pub struct Service {
+    #[allow(dead_code)]
     config: Config,
     state: Arc<RwLock<ServiceState>>,
 }
@@ -14,6 +15,7 @@ pub struct Service {
 #[derive(Debug, Clone)]
 struct ServiceState {
     running: bool,
+    #[allow(dead_code)]
     count: u64,
 }
 
@@ -30,20 +32,20 @@ impl Service {
 
     pub async fn run(&self) -> Result<()> {
         info!("Starting SigmaOS-appimage service");
-        
+
         let mut state = self.state.write().await;
         state.running = true;
-        
+
         info!("Service started successfully");
         Ok(())
     }
 
     pub async fn stop(&self) -> Result<()> {
         info!("Stopping SigmaOS-appimage service");
-        
+
         let mut state = self.state.write().await;
         state.running = false;
-        
+
         info!("Service stopped successfully");
         Ok(())
     }
