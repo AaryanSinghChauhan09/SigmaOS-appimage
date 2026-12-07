@@ -127,3 +127,84 @@ pub fn extract_squashfs(path: &Path, out_path: &Path) -> io::Result<u64> {
     output.flush()?;
     Ok(written)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    fn fixture(dir: &Path, name: &str, appimage: bool, sqfs_at: Option<u64>) -> std::path::PathBuf {
+        let p = dir.join(name);
+        let mut f = File::create(&p).unwrap();
+        let mut data = Vec::new();
+        if appimage {
+            data.extend_from_slice(&[0x7f, b'E', b'L', b'F']); // ELF
+            data.extend_from_slice(&[0u8; 4]); // pad to offset 8
+            data.extend_from_slice(b"AI\x02"); // AppImage type 2
+            data.extend_from_slice(&[0u8; 53]); // pad to offset 64
+        } else {
+            data.extend_from_slice(b"not an elf file at all............");
+        }
+        if let Some(off) = sqfs_at {
+            while (data.len() as u64) < off {
+                data.push(0);
+            }
+            data.extend_from_slice(SQFS_MAGIC);
+            data.extend_from_slice(&[0u8; SQFS_BYTES_USED_OFF as usize - 4]);
+            data.extend_from_slice(&1234u64.to_le_bytes()); // bytes_used
+            data.extend_from_slice(&vec![0xABu8; 1186]); // payload -> total 1234 bytes_used
+        }
+        f.write_all(&data).unwrap();
+        p
+    }
+
+    #[test]
+    fn inspect_recognizes_type2_appimage() {
+        let dir = std::env::temp_dir().join(format!("appimg-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = fixture(&dir, "ok.AppImage", true, Some(4096));
+        let info = inspect(&p).unwrap();
+        assert!(info.is_elf);
+        assert!(info.is_appimage);
+        assert_eq!(info.appimage_type, Some(2));
+        assert_eq!(info.squashfs_offset, Some(4096));
+        assert_eq!(info.squashfs_size, Some(1234));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn inspect_rejects_non_appimage() {
+        let dir = std::env::temp_dir().join(format!("appimg2-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = fixture(&dir, "plain.bin", false, None);
+        let info = inspect(&p).unwrap();
+        assert!(!info.is_appimage);
+        assert_eq!(info.appimage_type, None);
+        assert_eq!(info.squashfs_offset, None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn extract_writes_embedded_squashfs() {
+        let dir = std::env::temp_dir().join(format!("appimg3-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = fixture(&dir, "x.AppImage", true, Some(8192));
+        let out = dir.join("out.sqfs");
+        let written = extract_squashfs(&p, &out).unwrap();
+        assert_eq!(written, 1234);
+        let got = std::fs::read(&out).unwrap();
+        assert_eq!(&got[..4], SQFS_MAGIC);
+        assert_eq!(got.len(), 1234);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn extract_fails_without_squashfs() {
+        let dir = std::env::temp_dir().join(format!("appimg4-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = fixture(&dir, "nosq.AppImage", true, None);
+        let out = dir.join("out.sqfs");
+        assert!(extract_squashfs(&p, &out).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
