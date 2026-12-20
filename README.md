@@ -1,6 +1,6 @@
 # SigmaOS-appimage
 
-No GitHub description is set; component scope remains unclassified.
+AppImage type-1/type-2 inspection and squashfs extraction.
 
 - **Category:** Graphics
 - **Engine:** image_graphics
