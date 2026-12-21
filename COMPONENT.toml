@@ -7,7 +7,7 @@ description = "An AppImage is an ELF runtime carrying an `AI` + type magic at of
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-appimage"]
 depends_on = []
 
 [maturity]
