@@ -4,7 +4,7 @@ An AppImage is an ELF runtime carrying an `AI` + type magic at offset 8 and an e
 
 ## Overview
 
-`SigmaOS-appimage` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-appimage` — An AppImage is an ELF runtime carrying an `AI` + type magic at offset 8 and an embedded SquashFS filesystem (`hsqs` magic). See [`appimage::inspect`] for details. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
