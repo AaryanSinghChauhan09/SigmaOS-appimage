@@ -3,7 +3,7 @@ name = "sigmaos_appimage"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS appimage component"
+description = "An AppImage is an ELF runtime carrying an `AI` + type magic at offset 8 and an embedded SquashFS filesystem (`hsqs` magic). See [`appimage::inspect`] for details"
 
 [lib]
 name = "sigmaos_appimage"
