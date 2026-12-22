@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** An AppImage is an ELF runtime carrying an `AI` + type magic at offset 8 and an embedded SquashFS filesystem (`hsqs` magic). See [`appimage::inspect`] for details.
+- **Description:** An AppImage is an ELF runtime carrying an `AI` + type magic at offset 8 and an embedded SquashFS filesystem (`hsqs` magic). See [`appimage::inspect`] for details
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-appimage` · Version `0.1.0` · Kind `image_graphics` · Category `Graphics`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
