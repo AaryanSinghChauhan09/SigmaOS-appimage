@@ -4,7 +4,7 @@ An AppImage is an ELF runtime carrying an `AI` + type magic at offset 8 and an e
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-appimage`
 - **Maturity:** Implemented
 - **Language:** rust
 
